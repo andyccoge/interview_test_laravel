@@ -1,0 +1,10 @@
+mkdir laravel-docker
+cd laravel-docker
+composer create-project laravel/laravel src
+
+docker compose up -d --build
+
+docker compose build app
+docker compose restart app
+
+docker compose exec app php artisan migrate
