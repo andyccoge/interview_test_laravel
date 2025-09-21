@@ -1,10 +1,46 @@
-mkdir laravel-docker
-cd laravel-docker
-composer create-project laravel/laravel src
+專案架構(src)
+app/
+│
+├── Models/
+│   └── Article.php                 # Eloquent Model
+│
+├── Repositories/
+│   ├── Interfaces/                 # 介面定義目錄
+│   │   ├── RepositoryInterface.php        # 共用 Repository 介面
+│   │   └── ArticleRepositoryInterface.php # Article 專屬介面，繼承共用介面
+│   │
+│   ├── BaseRepository.php          # 抽象基底類別，實作共用方法
+│   │
+│   └── Eloquent/                   # 具體 Eloquent 實作用目錄
+│       └── EloquentArticleRepository.php  # Article 介面實作，繼承 BaseRepository
+│
+├── Http/
+│   └── Controllers/
+|       ├── Api/
+│       |   └── ArticleController.php  # 驗證請求與利用 ArticleService 產出回傳結果
+│       └── Requests/
+│           └── Article
+│               ├── SearchArticleRequest.php    # 查詢請求資料驗證
+│               ├── StoreArticleRequest.php     # 新增請求資料驗證
+│               └── UpdateArticleRequest.php    # 編輯請求資料驗證
+│
+├── Services/
+│   └── ArticleService.php    # 注入 ArticleRepositoryInterface 用於商業邏輯
+│
+└── Providers/
+    └── RepositoryServiceProvider.php    # 綁定接口與實作
+
+部分請求有使用 Basic Auth 做驗證。也有僅供前台(一般使用者)查看的API，限看上架中的po文。
+
+-------------------------------------------
+
 
 docker compose up -d --build
-
 docker compose build app
+docker compose start
 docker compose restart app
 
-docker compose exec app php artisan migrate
+docker compose exec app
+php artisan db:seed
+php artisan migrate
+php artisan test --filter=ArticleTest

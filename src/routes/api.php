@@ -1,8 +1,7 @@
 <?php
-
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+use App\Http\Controllers\Api\ArticleController;
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -14,6 +13,9 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
+Route::middleware('auth.basic')->group(function () {
+  // 管理員 CRUD 路由
+  Route::apiResource('articles', ArticleController::class);
 });
+// 一般用戶可以瀏覽文章
+Route::get('article/getList', [ArticleController::class, 'getList']);
